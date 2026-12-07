@@ -42,6 +42,9 @@ class World:
     # provider id -> city name, for local provider choice
     provider_city: dict[UUID, str] = field(default_factory=dict)
     party_city: dict[UUID, City] = field(default_factory=dict)
+    # Generator-only facts about a claim that documents must reflect, e.g. the true
+    # invoice amount behind an inflated claim. Never exported to ``core``.
+    notes: dict[UUID, dict[str, object]] = field(default_factory=dict)
     _index: dict[str, list[UUID]] = field(default_factory=dict, repr=False)
     _index_size: int = field(default=-1, repr=False)
 

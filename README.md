@@ -42,8 +42,8 @@ flowchart LR
 | Milestone | Scope | Status |
 |---|---|---|
 | M0 | Shared data model, migrations, API skeleton, CI, Docker Compose | ✅ |
-| M1 | Synthetic generator: claims, rendered documents, planted fraud rings, hard negatives | ⏳ |
-| M2 | Document extraction pipeline + field-level evaluation | |
+| M1 | Synthetic generator: claims, rendered documents, planted fraud rings, hard negatives | ✅ |
+| M2 | Document extraction pipeline + field-level evaluation | ⏳ |
 | M3 | Coverage rules + STP router | |
 | M4 | Fraud scoring: anomaly + graph ring detection, PU learning | |
 | M5 | SHAP reason codes, Fairlearn audit, reviewer UI | |
@@ -66,6 +66,13 @@ make up                 # Postgres + Neo4j + API on :8000 (runs migrations on st
 curl localhost:8000/health/db
 ```
 
+Generate a synthetic world (see [docs/synthetic-data.md](docs/synthetic-data.md)):
+
+```bash
+uv run python -m claimsintel.synth --out data/v1 --documents 1500 --load
+# 8101 claims (284 fraud, 3.5%), 17 rings, 45 fraud labels revealed, ~4600 documents
+```
+
 Run the migration tests against your local Postgres:
 
 ```bash
@@ -79,6 +86,7 @@ src/claimsintel/
   domain/     Pydantic contracts shared by every stage (+ guardrails)
   db/         ORM tables (core + truth schemas), session factory
   api/        FastAPI service
+  synth/      Synthetic world, fraud scenarios, document rendering
 migrations/   Alembic
 docs/         Architecture notes and ADRs
 ```

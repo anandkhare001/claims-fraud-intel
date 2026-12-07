@@ -17,7 +17,14 @@ import pandas as pd
 from sqlalchemy import Engine, delete, insert
 
 from claimsintel.db import models
-from claimsintel.domain.schemas import Address, Claim, Party, Policy, Provider
+from claimsintel.domain.schemas import (
+    Address,
+    Claim,
+    ClaimDocument,
+    Party,
+    Policy,
+    Provider,
+)
 from claimsintel.synth.generate import GenerationResult
 
 
@@ -139,6 +146,13 @@ LOAD_ORDER: tuple[tuple[str, Any], ...] = (
     ("claims", models.Claim),
     ("claim_providers", models.claim_providers),
 )
+
+
+def load_documents(records: list[ClaimDocument], engine: Engine) -> None:
+    rows = [r.model_dump() for r in records]
+    with engine.begin() as conn:
+        for i in range(0, len(rows), 5000):
+            conn.execute(insert(models.ClaimDocument), rows[i : i + 5000])
 
 
 def load_database(result: GenerationResult, engine: Engine, *, replace: bool = True) -> None:

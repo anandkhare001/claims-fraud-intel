@@ -306,6 +306,7 @@ def opportunistic_inflation(world: World, rnd: Rand) -> int:
             continue
         claim = world.claims[cid]
         factor = Decimal(f"{rnd.np.uniform(1.8, 3.5):.2f}")
+        world.notes.setdefault(cid, {})["true_amount"] = claim.claimed_amount
         world.claims[cid] = claim.model_copy(
             update={"claimed_amount": (claim.claimed_amount * factor).quantize(Decimal("0.01"))}
         )

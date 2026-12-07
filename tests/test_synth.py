@@ -1,6 +1,7 @@
 from collections import Counter, defaultdict
 from decimal import Decimal
 from pathlib import Path
+from uuid import UUID
 
 import pandas as pd
 import pytest
@@ -113,3 +114,51 @@ def test_load_database(engine: Engine) -> None:
         n = conn.execute(select(func.count()).select_from(models.Claim)).scalar_one()
         t = conn.execute(select(func.count()).select_from(models.GroundTruth)).scalar_one()
     assert n == t == result.stats["claims"]
+
+
+def test_render_documents_with_field_truth(tmp_path: Path) -> None:
+    import json
+
+    from claimsintel.synth.documents import render_documents
+
+    tiny = generate(
+        GeneratorConfig(
+            seed=2,
+            n_households=200,
+            n_cities=3,
+            fraud=FraudConfig(staged_collision_rings=1, billing_mills=0, identity_reuse_groups=1),
+        )
+    )
+    records = render_documents(tiny.world, tmp_path, n_claims=40, scan_rate=0.2)
+    truth = [
+        json.loads(line)
+        for line in (tmp_path / "truth" / "document_fields.jsonl").read_text().splitlines()
+    ]
+    assert len(truth) == len(records) > 40
+    for r in records:
+        f = tmp_path / r.storage_uri
+        assert f.exists() and f.suffix in {".pdf", ".png"}
+    by_doc = {t["document_id"]: t for t in truth}
+    forms = [t for t in truth if t["doc_type"] == "claim_form"]
+    assert all(
+        tiny.world.claims[UUID(t["claim_id"])].claim_number == t["fields"]["claim_number"]
+        for t in forms
+    )
+    assert {str(r.id) for r in records} == set(by_doc)
+
+
+def test_inflated_claims_have_lower_invoice_totals(small: GenerationResult) -> None:
+    from claimsintel.synth.documents import InvoiceNumbers, documents_for_claim
+
+    w = small.world
+    rnd = Rand(0)
+    inflated = [
+        c
+        for cid, c in w.claims.items()
+        if w.truth[cid].scenario == "opportunistic_inflation" and c.provider_ids
+    ]
+    assert inflated
+    for c in inflated:
+        docs = documents_for_claim(w, rnd, c, InvoiceNumbers(rnd))
+        billed = sum(Decimal(d.fields["total"]) for d in docs if d.doc_type.value == "invoice")
+        assert billed < c.claimed_amount
