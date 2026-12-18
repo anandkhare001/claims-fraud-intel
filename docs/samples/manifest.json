@@ -1,0 +1,157 @@
+{
+  "seed": 7,
+  "window": [
+    "2025-01-01",
+    "2026-06-30"
+  ],
+  "cities": 20,
+  "households": 8000,
+  "parties": 18894,
+  "providers": 255,
+  "policies": 12608,
+  "claims": 8101,
+  "fraud_claims": 284,
+  "fraud_rate": 0.0351,
+  "revealed_fraud": 45,
+  "revealed_legit": 247,
+  "scenarios": {
+    "identity_reuse": 32,
+    "legit_catastrophe": 190,
+    "legit_large_loss": 62,
+    "legit_routine": 7565,
+    "opportunistic_inflation": 61,
+    "provider_billing_mill": 130,
+    "ring_staged_collision": 61
+  },
+  "rings": [
+    {
+      "ring_id": "RING-SC-01",
+      "scenario": "ring_staged_collision",
+      "members": 9,
+      "providers": 3,
+      "claims": 14
+    },
+    {
+      "ring_id": "RING-SC-02",
+      "scenario": "ring_staged_collision",
+      "members": 5,
+      "providers": 3,
+      "claims": 6
+    },
+    {
+      "ring_id": "RING-SC-03",
+      "scenario": "ring_staged_collision",
+      "members": 4,
+      "providers": 3,
+      "claims": 6
+    },
+    {
+      "ring_id": "RING-SC-04",
+      "scenario": "ring_staged_collision",
+      "members": 4,
+      "providers": 3,
+      "claims": 10
+    },
+    {
+      "ring_id": "RING-SC-05",
+      "scenario": "ring_staged_collision",
+      "members": 7,
+      "providers": 3,
+      "claims": 15
+    },
+    {
+      "ring_id": "RING-SC-06",
+      "scenario": "ring_staged_collision",
+      "members": 8,
+      "providers": 3,
+      "claims": 10
+    },
+    {
+      "ring_id": "RING-BM-01",
+      "scenario": "provider_billing_mill",
+      "members": 0,
+      "providers": 1,
+      "claims": 49
+    },
+    {
+      "ring_id": "RING-BM-02",
+      "scenario": "provider_billing_mill",
+      "members": 0,
+      "providers": 1,
+      "claims": 47
+    },
+    {
+      "ring_id": "RING-BM-03",
+      "scenario": "provider_billing_mill",
+      "members": 0,
+      "providers": 1,
+      "claims": 34
+    },
+    {
+      "ring_id": "RING-ID-01",
+      "scenario": "identity_reuse",
+      "members": 3,
+      "providers": 0,
+      "claims": 3
+    },
+    {
+      "ring_id": "RING-ID-02",
+      "scenario": "identity_reuse",
+      "members": 5,
+      "providers": 0,
+      "claims": 5
+    },
+    {
+      "ring_id": "RING-ID-03",
+      "scenario": "identity_reuse",
+      "members": 5,
+      "providers": 0,
+      "claims": 5
+    },
+    {
+      "ring_id": "RING-ID-04",
+      "scenario": "identity_reuse",
+      "members": 5,
+      "providers": 0,
+      "claims": 5
+    },
+    {
+      "ring_id": "RING-ID-05",
+      "scenario": "identity_reuse",
+      "members": 3,
+      "providers": 0,
+      "claims": 3
+    },
+    {
+      "ring_id": "RING-ID-06",
+      "scenario": "identity_reuse",
+      "members": 4,
+      "providers": 0,
+      "claims": 4
+    },
+    {
+      "ring_id": "RING-ID-07",
+      "scenario": "identity_reuse",
+      "members": 3,
+      "providers": 0,
+      "claims": 3
+    },
+    {
+      "ring_id": "RING-ID-08",
+      "scenario": "identity_reuse",
+      "members": 4,
+      "providers": 0,
+      "claims": 4
+    }
+  ],
+  "catastrophes": [
+    {
+      "city": "Brownshire",
+      "date": "2026-02-01"
+    },
+    {
+      "city": "North Loriville",
+      "date": "2025-12-11"
+    }
+  ]
+}
