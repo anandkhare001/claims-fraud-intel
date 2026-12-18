@@ -11,3 +11,6 @@ data/
 mlruns/
 *.egg-info/
 dist/
+# Built by `make site` / the Pages workflow
+site/data/
+site/samples/

@@ -8,6 +8,9 @@ End-to-end insurance claims intelligence on synthetic data:
    shared identities (phones, addresses, bank accounts, providers) to surface organized rings,
    while leaving legitimate but unusual claims alone.
 
+**Showcase site:** [anandkhare001.github.io/claims-fraud-intel](https://anandkhare001.github.io/claims-fraud-intel/)
+(charts and planted fraud-ring graphs from the synthetic world; built by `make site`, deployed on every push to `main`).
+
 Both tracks share one data model, so a claim flows through a single pipeline:
 
 ```mermaid

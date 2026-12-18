@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>claims-fraud-intel · Claims processing and fraud ring detection</title>
+  <meta name="description" content="End-to-end insurance claims intelligence on synthetic data: straight-through processing of claim documents and explainable fraud ring detection.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23257de0'/%3E%3Ccircle cx='10' cy='11' r='3.5' fill='white'/%3E%3Ccircle cx='22' cy='11' r='3.5' fill='white'/%3E%3Ccircle cx='16' cy='22' r='3.5' fill='%23f9b48f'/%3E%3Cpath d='M10 11L22 11L16 22Z' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top">claims-fraud-intel</a>
+      <nav aria-label="Sections">
+        <a href="#pipeline">Pipeline</a>
+        <a href="#data">Synthetic world</a>
+        <a href="#rings">Fraud rings</a>
+        <a href="#documents">Documents</a>
+        <a href="#roadmap">Roadmap</a>
+      </nav>
+      <a class="gh" href="https://github.com/anandkhare001/claims-fraud-intel">GitHub</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">Insurance claims intelligence · synthetic data</p>
+        <h1>Pay simple claims straight through. Find fraud rings without punishing unusual claimants.</h1>
+        <p class="lede">
+          An end-to-end pipeline that reads claim documents for straight-through processing and
+          scores every claim with anomaly detection and graph analysis over shared identities.
+          Automation can approve or route to a person, but it never denies a claim on its own.
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/anandkhare001/claims-fraud-intel">View the code</a>
+          <a class="btn" href="#rings">Explore the fraud rings</a>
+        </div>
+        <div class="tiles" id="tiles" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap">
+        <h2>Why it's hard</h2>
+        <div class="cards three">
+          <article class="card">
+            <h3>Adjudication is slow and manual</h3>
+            <p>Most claims are routine, yet people still re-key invoices and police reports by hand.
+              Document understanding with per-field confidence lets clean claims flow straight through.</p>
+          </article>
+          <article class="card">
+            <h3>Fraud looks like unusual, honest claims</h3>
+            <p>A storm sends a third of a city to the same few contractors in a week. Organized rings
+              also cluster. Telling them apart takes network context, not just outlier scores.</p>
+          </article>
+          <article class="card">
+            <h3>Labels are scarce, and mistakes hurt</h3>
+            <p>Confirmed fraud is rare and arrives months late, and fraudsters adapt. A wrongful denial
+              harms a real person, so every flag must be explainable and fairness must be measured.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="pipeline">
+      <div class="wrap">
+        <h2>One pipeline, one data model</h2>
+        <p class="section-lede">Straight-through processing and fraud scoring read and write the same
+          records, so a reviewer sees extraction confidence, rule results and fraud reasons for a claim in one place.</p>
+        <div class="flow" role="img" aria-label="Pipeline: synthetic generator feeds ingest, then document extraction, which feeds coverage rules and fraud scoring. Both feed a router that auto-approves clean, confident, low-risk claims and sends everything else to a human review queue with reason codes. Only a person can deny. Ground truth goes to evaluation through a separate schema.">
+          <div class="flow-col">
+            <div class="node src">Synthetic generator<small>PDFs + records</small></div>
+          </div>
+          <div class="arrow" aria-hidden="true"></div>
+          <div class="flow-col">
+            <div class="node">Ingest</div>
+          </div>
+          <div class="arrow" aria-hidden="true"></div>
+          <div class="flow-col">
+            <div class="node">Document extraction<small>OCR + LLM, per-field confidence</small></div>
+          </div>
+          <div class="arrow" aria-hidden="true"></div>
+          <div class="flow-col stack">
+            <div class="node">Coverage rules</div>
+            <div class="node">Fraud scoring<small>anomaly + graph</small></div>
+          </div>
+          <div class="arrow" aria-hidden="true"></div>
+          <div class="flow-col">
+            <div class="node router">Router</div>
+          </div>
+          <div class="arrow" aria-hidden="true"></div>
+          <div class="flow-col stack">
+            <div class="node ok">Auto-approve<small>clean, confident, low risk</small></div>
+            <div class="node review">Human review<small>reason codes · only a person can deny</small></div>
+          </div>
+        </div>
+        <p class="note">Ground truth flows only to evaluation, through a separate <code>truth</code> schema the scoring pipeline cannot read.</p>
+
+        <div class="cards four principles">
+          <article class="card">
+            <h3>No automated denials</h3>
+            <p>Automation may approve, ask for information, or route to a person. A denial needs a human reviewer, enforced as a validator on <code>Decision</code>.
+              <a href="https://github.com/anandkhare001/claims-fraud-intel/blob/main/docs/adr/0002-no-automated-denials.md">ADR 0002</a></p>
+          </article>
+          <article class="card">
+            <h3>Scarce labels, by design</h3>
+            <p>The generator knows every answer, but only a small revealed slice may be used for training, like a real investigations unit.
+              <a href="https://github.com/anandkhare001/claims-fraud-intel/blob/main/docs/adr/0003-ground-truth-isolation.md">ADR 0003</a></p>
+          </article>
+          <article class="card">
+            <h3>Explainable end to end</h3>
+            <p>Extracted fields keep their source text and bounding box. Scores and decisions keep reason codes, the rule trace and model versions.</p>
+          </article>
+          <article class="card">
+            <h3>Fairness is measured</h3>
+            <p>False-flag and review-routing rates are compared across groups, because routing is the action the model actually takes.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="data" class="band">
+      <div class="wrap">
+        <h2>A synthetic world with planted fraud and hard negatives</h2>
+        <p class="section-lede" id="world-lede">Real claims data is private, so the project generates its own
+          world from a seed: households, providers, policies and 18 months of claims.</p>
+
+        <figure class="chart-card">
+          <figcaption>
+            <h3>Claims per week, by loss date</h3>
+            <p>The two tall spikes are storms. They are dense, correlated and <strong>genuine</strong>, which is exactly what a naive anomaly detector gets wrong.</p>
+          </figcaption>
+          <div class="legend" id="weekly-legend"></div>
+          <div class="chart" id="weekly-chart"></div>
+          <details class="table-view"><summary>Show as table</summary><div id="weekly-table"></div></details>
+        </figure>
+
+        <div class="split">
+          <figure class="chart-card">
+            <figcaption>
+              <h3>Health claim amounts</h3>
+              <p>Billing mills bill real customers just under the $5,000 review threshold. Each panel shows the share of its own claims in $250 bins.</p>
+            </figcaption>
+            <div class="chart" id="amount-chart"></div>
+            <details class="table-view"><summary>Show as table</summary><div id="amount-table"></div></details>
+          </figure>
+          <figure class="chart-card">
+            <figcaption>
+              <h3>Scenarios in the world</h3>
+              <p>Hard negatives are legitimate claims built to look suspicious.</p>
+            </figcaption>
+            <table class="data" id="scenario-table"></table>
+            <p class="note small" id="scenario-note"></p>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="rings">
+      <div class="wrap">
+        <h2>Fraud rings</h2>
+        <p class="section-lede">These are the rings the generator planted, which the graph detector (milestone M4) must recover
+          from the claims alone. Each graph shows the ring's people (for a billing mill, the customers it billed), the providers they claim through, and the phones, addresses and bank accounts they share.
+          Grey people are outsiders who share an identifier with the ring, usually family at the same address: the links a detector must <em>not</em> over-read.</p>
+        <div class="ring-tabs" id="ring-tabs" role="tablist" aria-label="Planted rings"></div>
+        <div class="ring-view">
+          <div class="graph-card">
+            <div class="legend" id="graph-legend"></div>
+            <div id="ring-graph" class="graph"></div>
+            <p class="hint">Hover a node to highlight its links. Drag to rearrange.</p>
+          </div>
+          <aside class="ring-panel" id="ring-panel" aria-live="polite"></aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="documents" class="band">
+      <div class="wrap">
+        <h2>Claim documents</h2>
+        <p class="section-lede">Every rendered document comes with field-level ground truth. About 40% are noisy scans, dates use several formats, and optional fields go missing, so extraction has to normalize, not copy.</p>
+        <div class="docs">
+          <figure class="doc">
+            <a href="samples/claim-form-scan.png"><img src="samples/claim-form-scan.png" alt="A scanned synthetic health claim form: claim number, policy, claimant, date and type of loss, amount claimed" loading="lazy"></a>
+            <figcaption>Proof-of-loss claim form, rendered as a noisy scan</figcaption>
+          </figure>
+          <figure class="doc">
+            <a href="samples/invoice-scan.png"><img src="samples/invoice-scan.png" alt="A scanned synthetic medical invoice with three line items and a total due" loading="lazy"></a>
+            <figcaption>Clinic invoice: US-style date, line items, total due</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="roadmap">
+      <div class="wrap">
+        <h2>Roadmap</h2>
+        <ol class="roadmap" id="roadmap-list"></ol>
+        <p class="stack-line"><strong>Stack:</strong> Python 3.12 · uv · Pydantic v2 · SQLAlchemy 2 + Alembic · PostgreSQL 16 · Neo4j 5 (GDS) · FastAPI · pytest · ruff · mypy (strict) · Docker Compose · GitHub Actions.
+          Later: docTR, the Claude API, scikit-learn, PyOD, LightGBM, SHAP, Fairlearn, MLflow, Evidently, Streamlit.</p>
+        <pre class="code"><code>make install   # uv sync
+make check     # lint, type check, tests
+uv run python -m claimsintel.synth --out data/v1 --documents 1500</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>All data on this site is synthetic, generated from seed <span id="seed">7</span>. No real people, policies or claims are used.
+        Figures are computed at build time from the generator on <code>main</code>.</p>
+      <p><a href="https://github.com/anandkhare001/claims-fraud-intel">github.com/anandkhare001/claims-fraud-intel</a></p>
+    </div>
+  </footer>
+
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+  <script src="assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+name: Pages
+
+# Builds the static showcase site (site/) and publishes it to GitHub Pages.
+# Charts and ring graphs are computed here from the seeded generator, so they always
+# match the code on main.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --frozen --no-dev
+      - name: Build site data
+        run: uv run --no-dev python scripts/build_site_data.py --out site/data/site-data.json
+      - name: Copy sample documents
+        run: |
+          mkdir -p site/samples
+          cp docs/samples/*.png site/samples/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
